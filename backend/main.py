@@ -1,22 +1,14 @@
 import os
 import psycopg
-import re
-from pydantic import BaseModel
 from fastapi import FastAPI, HTTPException
+from models import WorkLog
+from validation import validate
 
 DB = os.environ["DATABASE_URL"]
 app = FastAPI(root_path="/api")
 
 def get_db_connection():
     return psycopg.connect(DB)
-
-class WorkLog(BaseModel):
-    first_name: str
-    last_name: str
-    date: str
-    start_hour: str
-    end_hour: str
-    description: str = ""
 
 @app.get("/health")
 def health():
@@ -26,18 +18,10 @@ def health():
 
 @app.post("/log")
 def create_log(log: WorkLog):
-    pattern_hour = r"([01]\d|2[0-3]):[0-5]\d"
-    pattern_date = r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])"
-    pattern_first_name = r"[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+(?: [A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+)*"
-    pattern_last_name = r"[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+(?:[- ][A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+)*"
-    if not re.fullmatch(pattern_hour, log.start_hour) or not re.fullmatch(pattern_hour, log.end_hour):
-        raise HTTPException(status_code=400, detail="Niepoprawny format godziny. Poprawny format: HH:MM")
-    if not re.fullmatch(pattern_date, log.date):
-        raise HTTPException(status_code=400, detail="Niepoprawny format daty. Poprawny format: YYYY-MM-DD")
-    if not re.fullmatch(pattern_first_name, log.first_name):
-        raise HTTPException(status_code=400, detail="Niepoprawny format imienia.")
-    if not re.fullmatch(pattern_last_name, log.last_name):
-        raise HTTPException(status_code=400, detail="Niepoprawny format nazwiska.")
+    try:
+        log = validate(log)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     try:
         with get_db_connection() as conn:
             cur = conn.cursor()

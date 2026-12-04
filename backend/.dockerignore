@@ -1,1 +1,4 @@
-__pycache__/
+*
+!requirements.txt
+!requirements-dev.txt
+!main.py

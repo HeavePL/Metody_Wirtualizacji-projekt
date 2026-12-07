@@ -22,6 +22,8 @@ def validate(log: WorkLog):
         raise ValueError("Niepoprawny format imienia. Dozwolone są tylko litery, spacje i myślniki.")
     if not re.fullmatch(pattern_name, log.last_name):
         raise ValueError("Niepoprawny format nazwiska. Dozwolone są tylko litery, spacje i myślniki.")
+    if log.total_minutes() < 0:
+        raise ValueError("Godzina zakończenia nie może być wcześniejsza niż godzina rozpoczęcia.")
     return log
 
 def capitalize_name(name: str):

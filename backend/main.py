@@ -1,11 +1,14 @@
 import os
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from models import WorkLog
 from validation import validate
+from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 
 app = FastAPI(root_path="/api")
 MAX_HOURS = 10.0
+LOGS_COUNTER = Counter("logs_created", "Licznik utworzonych logów", ["alert"])
+#TODO: drugi panel do grafany
 
 def get_db_connection():
     DB = os.environ["DATABASE_URL"]
@@ -33,6 +36,9 @@ def create_log(log: WorkLog):
                 if total_minutes > MAX_HOURS * 60:
                     message = f"Przekroczono próg {MAX_HOURS}h. Zarejestrowano {round(total_minutes / 60, 2)}h."
                     cur.execute("INSERT INTO alerts (work_log_id, message) VALUES (%s, %s)", (new_id, message))
+                    LOGS_COUNTER.labels(alert="true").inc()
+                else:
+                    LOGS_COUNTER.labels(alert="false").inc()
         return {"id": new_id, "message": "Zapisano pomyślnie"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -80,3 +86,7 @@ def delete_log(id: int):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/metrics")
+def metrics():
+    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)

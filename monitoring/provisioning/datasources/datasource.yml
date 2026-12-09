@@ -1,0 +1,11 @@
+# /etc/grafana/provisioning/datasources/prometheus.yaml
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    uid: bg6p2zmkttlogf
+    isDefault: true
+    editable: true

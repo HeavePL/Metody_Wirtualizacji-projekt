@@ -6,7 +6,7 @@ from validation import validate
 from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 
 app = FastAPI(root_path="/api")
-MAX_HOURS = 10.0
+MAX_HOURS = 12.0
 LOGS_COUNTER = Counter("logs_created", "Licznik utworzonych logów", ["alert"])
 #TODO: drugi panel do grafany
 

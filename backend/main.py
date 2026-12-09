@@ -8,7 +8,7 @@ from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 app = FastAPI(root_path="/api")
 MAX_HOURS = 12.0
 LOGS_COUNTER = Counter("logs_created", "Licznik utworzonych logów", ["alert"])
-#TODO: drugi panel do grafany
+DELETE_COUNTER = Counter("logs_deleted", "Licznik usuniętych logów")
 
 def get_db_connection():
     DB = os.environ["DATABASE_URL"]
@@ -81,6 +81,7 @@ def delete_log(id: int):
                 deleted_id = cur.fetchone()
         if deleted_id is None:
             raise HTTPException(status_code=404, detail="Log nie istnieje")
+        DELETE_COUNTER.inc()
         return {"id": deleted_id[0], "message": "Usunięto pomyślnie"}
     except HTTPException:
         raise

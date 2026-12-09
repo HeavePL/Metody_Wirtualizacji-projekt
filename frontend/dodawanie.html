@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <a href="index.html">Wyświetl logi</a>
     <div class="container">
         <h2>Rejestr godzin pracy</h2>
         <form id="form_workDay">
@@ -18,23 +19,41 @@
             <textarea name="description" id="description"></textarea>
             <button type="submit" id="btn_submit">Dodaj</button>
         </form>
-
-        <h2>Zarejestrowane godziny pracy</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Imię</th>
-                    <th>Nazwisko</th>
-                    <th>Data</th>
-                    <th>Godziny</th>
-                    <th>Opis</th>
-                </tr>
-            </thead>
-            <tbody id="table_godziny_zarejestrowane"></tbody>
-        </table>
     </div>
     
 
 </body>
-    <script src="script.js"></script>
+    <script>
+        const backendurl = '/api'
+        document.getElementById('form_workDay').addEventListener('submit', async (e) =>{
+        e.preventDefault();
+        const data = {
+            first_name: document.getElementById('first_name').value,
+            last_name: document.getElementById('last_name').value,
+            date: document.getElementById('date').value,
+            start_hour: document.getElementById('start_hour').value,
+            end_hour: document.getElementById('end_hour').value,
+            description: document.getElementById('description').value
+        };
+        console.log(data)
+        console.log(JSON.stringify(data))
+
+        try {
+            const response = await fetch(`${backendurl}/log`,{
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify(data)
+            } );
+            if (response.ok){
+                document.getElementById('form_workDay').reset();
+                fetchLogs();
+            } else {
+                const errorData = await response.json();
+                alert(errorData.detail || 'Błąd zapisu danych');
+            }
+        } catch (error) {
+            console.error('Błąd wysyłania danych - ', error);
+        };
+        })
+    </script>
 </html>

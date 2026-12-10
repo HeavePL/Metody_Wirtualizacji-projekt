@@ -8,7 +8,13 @@
 </head>
 <body>
     <a href="./dodawanie.html"><button>Dodaj nowy log</button></a>
-    
+
+    <h2>Pobierz tylko konkretny log</h2>
+    <form id="form_oneLog">
+        <label for="idLog">Numer id poszukiwanego logu</label>
+        <input type="number" name="idLog" id="idLog" required>
+        <button type="submit">Pobierz</button>
+    </form>
     
     <h2>Zarejestrowane godziny pracy</h2>
         <table>
@@ -27,7 +33,8 @@
     </div>
 </body>
     <script>
-        const backendurl = '/api';
+    const backendurl = '/api';
+    
 
     async function fetchLogs() {
     try {
@@ -55,6 +62,39 @@
         console.error('Błąd pobierania danych - ', error);
     }    
 }
+    document.getElementById('form_oneLog').addEventListener('submit', async (e)=>  {
+        e.preventDefault()
+        try{
+            id = document.getElementById('idLog').value;
+            const response = await fetch(`${backendurl}/log/${id}`);
+            const log = await response.json();
+            const tbody = document.getElementById('table_godziny_zarejestrowane');
+            tbody.innerHTML = '';
+            const tr = document.createElement('tr');
+            if(response.ok){
+                tr.innerHTML = `
+                <td>${log.id}</td>
+                <td>${log.first_name}</td>
+                <td>${log.last_name}</td>
+                <td>${log.date}</td>
+                <td>${log.start_hour} - ${log.end_hour}</td>
+                <td>${log.description || '-' }</td>
+                <td>
+                    <button onclick="deleteLog(this.closest('tr').querySelector('td').textContent.trim())">X</button>                
+                </td>
+
+            `;
+            tbody.appendChild(tr);
+            }else{
+                alert('Błąd pobrania logu ', response.status)
+                fetchLogs()
+            }
+            
+        }catch(error){
+            console.error('Błąd pobierania danych - ', error)
+        }
+    })
+
     async function deleteLog(id){
         id = parseInt(id)
         console.log(id)
@@ -64,10 +104,12 @@
             if (response.ok){
                 fetchLogs()
             } else {
-                console.error("Nie udało się usunąć wpisu. Status: ", response.status ,)
+                const errorData = await response.json()
+                alert(errorData.detail || 'Błąd usuwania logu')
+                console.error('Nie udało się usunąć wpisu. Status: ', response.status ,)
             }
         }catch(error){
-            console.error("Błąd usuwania danych - ", error)
+            console.error('Błąd usuwania danych - ', error)
         }
        
     }

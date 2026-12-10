@@ -7,17 +7,24 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <a href="index.html">Wyświetl logi</a>
+    <a href="index.html"><button>Wyświetl logi</button></a>
     <div class="container">
         <h2>Rejestr godzin pracy</h2>
         <form id="form_workDay">
+            <label for="first_name">Imię</label>
             <input type="text" name="first_name" id="first_name" required>
+            <label for="last_name">Nazwisko</label>
             <input type="text" name="last_name" id="last_name" required>
+            <label for="date">Data</label>
             <input type="date" name="date" id="date" required>
+            <label for="start_hour">Godzina rozpoczęcia</label>
             <input type="time" name="start_hour" id="start_hour" required>
+            <label for="end_hour">Godzina zakończenia</label>
             <input type="time" name="end_hour" id="end_hour" required>
+            <label for="description">Opis dokonanych czynności</label>
             <textarea name="description" id="description"></textarea>
             <button type="submit" id="btn_submit">Dodaj</button>
+
         </form>
     </div>
     
@@ -35,8 +42,6 @@
             end_hour: document.getElementById('end_hour').value,
             description: document.getElementById('description').value
         };
-        console.log(data)
-        console.log(JSON.stringify(data))
 
         try {
             const response = await fetch(`${backendurl}/log`,{
@@ -45,6 +50,7 @@
                 body: JSON.stringify(data)
             } );
             if (response.ok){
+                alert("Wpis dodano pomyślnie")
                 document.getElementById('form_workDay').reset();
                 fetchLogs();
             } else {

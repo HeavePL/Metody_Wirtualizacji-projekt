@@ -2,6 +2,21 @@
 
 ## 10. Ewidencja godzin pracy
 
+### Opcje uruchomienia docker compose
+
+    Z grafaną i prometeuszem: profil monitoring
+
+    ``` Powershell
+    docker compose --profile monitoring up -d
+    docker compose --profile monitoring down
+    ```
+
+    Bez środowiska devowego:
+
+    ``` Powershell
+    docker compose -f docker-compose.yml up -d
+    ```
+
 ### Struktura JSONA
 
 1. endpoint get(/logs)

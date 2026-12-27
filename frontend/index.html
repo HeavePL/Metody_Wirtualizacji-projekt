@@ -65,13 +65,13 @@
     document.getElementById('form_oneLog').addEventListener('submit', async (e)=>  {
         e.preventDefault()
         try{
-            id = document.getElementById('idLog').value;
+            const id = document.getElementById('idLog').value;
             const response = await fetch(`${backendurl}/log/${id}`);
             const log = await response.json();
-            const tbody = document.getElementById('table_godziny_zarejestrowane');
-            tbody.innerHTML = '';
-            const tr = document.createElement('tr');
             if(response.ok){
+                const tbody = document.getElementById('table_godziny_zarejestrowane');
+                tbody.innerHTML = '';
+                const tr = document.createElement('tr');
                 tr.innerHTML = `
                 <td>${log.id}</td>
                 <td>${log.first_name}</td>
@@ -86,8 +86,8 @@
             `;
             tbody.appendChild(tr);
             }else{
-                alert('Błąd pobrania logu ', response.status)
-                fetchLogs()
+                alert(log.detail || 'Błąd pobrania logu')
+                console.error('Nie udało się pobrać wpisu. Status: ', response.status)
             }
             
         }catch(error){
@@ -106,7 +106,7 @@
             } else {
                 const errorData = await response.json()
                 alert(errorData.detail || 'Błąd usuwania logu')
-                console.error('Nie udało się usunąć wpisu. Status: ', response.status ,)
+                console.error('Nie udało się usunąć wpisu. Status: ', response.status)
             }
         }catch(error){
             console.error('Błąd usuwania danych - ', error)

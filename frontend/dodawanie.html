@@ -56,6 +56,7 @@
             } else {
                 const errorData = await response.json();
                 alert(errorData.detail || 'Błąd zapisu danych');
+                console.error('Nie udało się dodać wpisu. Status: ', response.status)
             }
         } catch (error) {
             console.error('Błąd wysyłania danych - ', error);

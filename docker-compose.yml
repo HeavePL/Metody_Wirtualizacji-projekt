@@ -8,6 +8,8 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    networks:
+      - ewi-network
 
   backend:
     build: ./backend
@@ -21,6 +23,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    networks:
+      - ewi-network
 
   db:
     image: postgres:17-alpine
@@ -37,6 +41,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    networks:
+      - ewi-network
 
   prometheus:
     image: prom/prometheus:v3.5.0
@@ -45,6 +51,8 @@ services:
       - "127.0.0.1:9090:9090"
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - ewi-network
     
   grafana:
     image: grafana/grafana:12.2.0
@@ -56,6 +64,12 @@ services:
     volumes:
       - ./monitoring/dashboards:/var/lib/grafana/dashboards:ro
       - ./monitoring/provisioning:/etc/grafana/provisioning:ro
+    networks:
+      - ewi-network
 
 volumes:
   pgdata:
+
+networks:
+  ewi-network:
+    driver: bridge
